@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Word Quest</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding-top: 50px; background: #f4f4f9; }
+        .card { background: white; display: inline-block; padding: 30px; border-radius: 15px; shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        #puzzle { font-size: 40px; letter-spacing: 5px; margin: 20px; font-weight: bold; color: #2c3e50; }
+        input { padding: 10px; font-size: 18px; border-radius: 5px; border: 1px solid #ccc; }
+        button { padding: 10px 20px; font-size: 18px; cursor: pointer; border-radius: 5px; border: none; background: #27ae60; color: white; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>Word Quest</h1>
+    <div id="puzzle">Wait for it...</div>
+    <input type="text" id="guess" placeholder="Your guess">
+    <button onclick="check()">Submit</button>
+    <button onclick="load()" style="background-color: #3498db; margin-top: 10px;">New Word</button>
+    <div id="msg" style="margin-top:20px;"></div>
+</div>
+
+<script>
+    let secret = "";
+    let mean = "";
+
+    async function load() {
+        try {
+            const res = await fetch('/api/puzzle');
+            const data = await res.json();
+
+            // Matches the Java keys exactly!
+            secret = data.answer;
+            mean = data.definition;
+            document.getElementById('puzzle').innerText = data.display;
+        } catch (err) {
+            document.getElementById('puzzle').innerText = "Error Connecting!";
+        }
+    }
+
+    function check() {
+        let user = document.getElementById('guess').value.toLowerCase().trim();
+        let msg = document.getElementById('msg');
+        if(user === secret) {
+            msg.innerHTML = `<h2 style="color:green">YES!</h2><p>${mean}</p>`;
+        } else {
+            msg.innerHTML = `<h2 style="color:red">Nope! It was ${secret}</h2><p>${mean}</p>`;
+        }
+    }
+
+    load(); // Runs when page opens
+</script>
+</body>
+</html>
